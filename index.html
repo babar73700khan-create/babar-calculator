@@ -41,31 +41,33 @@
       padding: 0;
     }
 
-    html,
-    body {
+    html {
       width: 100%;
-      max-width: 100%;
-      overflow-x: hidden;
       background-color: var(--bg-deep);
       color: var(--text-main);
       font-family: "Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari", "Mangal", system-ui, -apple-system, sans-serif;
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
     }
 
     body {
+      width: 100%;
       min-height: 100vh;
       min-height: 100dvh;
       display: flex;
       justify-content: center;
-      background:
+      overflow-x: clip;
+      background-color: var(--bg-deep);
+      background-image:
         radial-gradient(circle at 18% 0%, rgba(229, 190, 92, 0.14), transparent 44%),
         radial-gradient(circle at 85% 100%, rgba(32, 102, 69, 0.36), transparent 50%),
         linear-gradient(165deg, #0c291d 0%, #071a12 52%, #05130d 100%);
       padding:
         max(18px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(40px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
       -webkit-tap-highlight-color: transparent;
-      overscroll-behavior-y: none;
+      touch-action: pan-y;
     }
 
     .app {
@@ -225,13 +227,11 @@
 
     /* Input Card */
     .input-card {
-      background: var(--card-bg);
+      background: rgba(15, 46, 33, 0.96);
       border: 1px solid var(--card-border);
       border-radius: var(--radius-lg);
       padding: 16px;
       box-shadow: var(--shadow-soft);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
     }
 
     .input-label-row {
@@ -320,10 +320,9 @@
     .split-chips,
     .unit-chips {
       display: flex;
+      flex-wrap: wrap;
       gap: 6px;
       margin-top: 12px;
-      overflow-x: auto;
-      scrollbar-width: none;
       padding-bottom: 2px;
     }
 

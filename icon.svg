@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#174d37"/>
+      <stop offset="52%" stop-color="#0b281c"/>
+      <stop offset="100%" stop-color="#05130d"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff3c4"/>
+      <stop offset="48%" stop-color="#e8c15e"/>
+      <stop offset="100%" stop-color="#b58927"/>
+    </linearGradient>
+    <linearGradient id="goldSoft" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f6dc8d" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#e5be5c" stop-opacity="0.06"/>
+    </linearGradient>
+  </defs>
+  <!-- Squircle base -->
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <rect x="24" y="24" width="464" height="464" rx="94" fill="none" stroke="url(#gold)" stroke-width="5" opacity="0.48"/>
+
+  <!-- Subtle corner survey brackets -->
+  <g fill="none" stroke="url(#gold)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
+    <path d="M126 176 L126 126 L176 126"/>
+    <path d="M336 126 L386 126 L386 176"/>
+    <path d="M386 336 L386 386 L336 386"/>
+    <path d="M176 386 L126 386 L126 336"/>
+  </g>
+
+  <!-- Isometric land plot diamond -->
+  <polygon points="256,144 374,256 256,368 138,256" fill="url(#goldSoft)" stroke="url(#gold)" stroke-width="14" stroke-linejoin="round"/>
+  <!-- Inner divided land grid lines -->
+  <line x1="256" y1="144" x2="256" y2="368" stroke="url(#gold)" stroke-width="7" opacity="0.72"/>
+  <line x1="138" y1="256" x2="374" y2="256" stroke="url(#gold)" stroke-width="7" opacity="0.72"/>
+  <!-- Diagonal half-plot accents -->
+  <line x1="197" y1="200" x2="315" y2="312" stroke="url(#gold)" stroke-width="4" opacity="0.38"/>
+  <line x1="315" y1="200" x2="197" y2="312" stroke="url(#gold)" stroke-width="4" opacity="0.38"/>
+
+  <!-- Center glowing survey pin -->
+  <circle cx="256" cy="256" r="24" fill="#0b281c" stroke="url(#gold)" stroke-width="10"/>
+  <circle cx="256" cy="256" r="8" fill="#fff3c4"/>
+
+  <!-- Corner node dots -->
+  <circle cx="256" cy="144" r="10" fill="#fff3c4"/>
+  <circle cx="374" cy="256" r="10" fill="#e8c15e"/>
+  <circle cx="256" cy="368" r="10" fill="#e8c15e"/>
+  <circle cx="138" cy="256" r="10" fill="#fff3c4"/>
+</svg>

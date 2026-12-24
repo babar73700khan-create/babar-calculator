@@ -1,0 +1,2052 @@
+<!DOCTYPE html>
+<html lang="hi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b2419">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="बाबर कैलकुलेटर">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
+  <title>बाबर कैलकुलेटर</title>
+  <style>
+    :root {
+      --bg-deep: #071912;
+      --bg-mid: #0e2e20;
+      --card-bg: rgba(16, 48, 34, 0.88);
+      --card-border: rgba(218, 179, 86, 0.24);
+      --card-border-focus: rgba(242, 207, 110, 0.85);
+      --gold: #e5be5c;
+      --gold-bright: #f6dc8d;
+      --text-main: #f4f7f2;
+      --text-muted: #b6c9be;
+      --error: #ff8e80;
+      --error-bg: rgba(255, 107, 87, 0.12);
+      --error-border: rgba(255, 130, 112, 0.45);
+      --shadow-soft: 0 14px 36px rgba(0, 0, 0, 0.36);
+      --shadow-card: 0 8px 22px rgba(0, 0, 0, 0.28);
+      --radius-lg: 20px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: "Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari", "Mangal", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 18% 0%, rgba(229, 190, 92, 0.14), transparent 44%),
+        radial-gradient(circle at 85% 100%, rgba(32, 102, 69, 0.36), transparent 50%),
+        linear-gradient(165deg, #0c291d 0%, #071a12 52%, #05130d 100%);
+      padding:
+        max(18px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(40px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header (Luxury App Hero Bar) */
+    .header {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px 16px;
+      border-radius: var(--radius-lg);
+      background:
+        radial-gradient(circle at 0% 0%, rgba(246, 220, 141, 0.14), transparent 52%),
+        linear-gradient(145deg, rgba(22, 68, 48, 0.94) 0%, rgba(11, 36, 25, 0.96) 100%);
+      border: 1px solid rgba(229, 190, 92, 0.34);
+      box-shadow: var(--shadow-soft), inset 0 1px 0 rgba(255, 241, 190, 0.16);
+      overflow: hidden;
+    }
+
+    .header::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 12%;
+      right: 12%;
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent, rgba(246, 220, 141, 0.9), transparent);
+      opacity: 0.9;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+    }
+
+    .app-icon {
+      width: 50px;
+      height: 50px;
+      flex: 0 0 50px;
+      border-radius: 14px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(229, 190, 92, 0.38);
+      user-select: none;
+    }
+
+    .header-text {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+    }
+
+    .title {
+      font-size: clamp(1.38rem, 5.4vw, 1.72rem);
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      line-height: 1.18;
+      background: linear-gradient(180deg, #fff3c4 0%, #e5be5c 68%, #c79c3a 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .subtitle {
+      margin-top: 3px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .install-btn {
+      display: none;
+      flex: 0 0 auto;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(246, 220, 141, 0.55);
+      background: linear-gradient(180deg, #f8e29c 0%, #dfba58 100%);
+      color: #091d14;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(229, 190, 92, 0.25);
+      white-space: nowrap;
+    }
+
+    .install-btn.is-visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .install-btn:active {
+      transform: scale(0.96);
+    }
+
+    .ios-tip {
+      display: none;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(229, 190, 92, 0.1);
+      border: 1px solid rgba(229, 190, 92, 0.26);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .ios-tip.is-visible {
+      display: block;
+    }
+
+    /* Mode Tabs (3 tabs) */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+      padding: 5px;
+      border-radius: 999px;
+      background: rgba(6, 22, 15, 0.82);
+      border: 1px solid var(--card-border);
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.32);
+    }
+
+    .mode-tab {
+      border: none;
+      border-radius: 999px;
+      padding: 9px 4px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: transparent;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mode-tab.is-active {
+      color: #091d14;
+      background: linear-gradient(180deg, #f8e29c 0%, #dfba58 100%);
+      box-shadow: 0 4px 14px rgba(229, 190, 92, 0.3);
+    }
+
+    /* Input Card */
+    .input-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .input-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+
+    .input-label {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--gold-bright);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .decimal-input {
+      width: 100%;
+      min-width: 0;
+      height: 62px;
+      padding: 0 44px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid rgba(229, 190, 92, 0.38);
+      background: rgba(5, 20, 14, 0.78);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.75rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      outline: none;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .decimal-input::placeholder {
+      color: rgba(182, 201, 190, 0.48);
+      font-weight: 500;
+      font-size: 1.3rem;
+    }
+
+    .decimal-input:focus {
+      border-color: var(--card-border-focus);
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.38), 0 0 0 4px rgba(229, 190, 92, 0.18);
+    }
+
+    .decimal-input.is-error {
+      border-color: var(--error-border);
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.35), 0 0 0 4px rgba(255, 107, 87, 0.14);
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(229, 190, 92, 0.28);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      font-size: 1.25rem;
+      line-height: 1;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .clear-btn.is-visible {
+      display: flex;
+    }
+
+    .clear-btn:active {
+      transform: scale(0.92);
+      background: rgba(229, 190, 92, 0.18);
+      color: var(--gold-bright);
+    }
+
+    .quick-chips,
+    .split-chips,
+    .unit-chips {
+      display: flex;
+      gap: 6px;
+      margin-top: 12px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .quick-chips::-webkit-scrollbar,
+    .split-chips::-webkit-scrollbar,
+    .unit-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip,
+    .split-chip,
+    .unit-chip {
+      flex: 1 0 auto;
+      min-width: 44px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(229, 190, 92, 0.26);
+      background: rgba(9, 30, 21, 0.85);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    .chip:active,
+    .split-chip:active,
+    .split-chip.is-active,
+    .unit-chip.is-active {
+      border-color: var(--gold-bright);
+      color: var(--gold-bright);
+      background: rgba(229, 190, 92, 0.16);
+    }
+
+    /* Reverse & Length x Width Inputs */
+    .reverse-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .lw-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .rev-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rev-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--gold-bright);
+      text-align: center;
+    }
+
+    .rev-input {
+      width: 100%;
+      min-width: 0;
+      height: 52px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid rgba(229, 190, 92, 0.34);
+      background: rgba(5, 20, 14, 0.78);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.25rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      outline: none;
+    }
+
+    .rev-input:focus {
+      border-color: var(--card-border-focus);
+      box-shadow: 0 0 0 3px rgba(229, 190, 92, 0.18);
+    }
+
+    .rev-clear-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .hint-text {
+      font-size: 0.76rem;
+      color: rgba(182, 201, 190, 0.72);
+    }
+
+    .text-btn {
+      border: none;
+      background: none;
+      color: var(--gold);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 8px;
+    }
+
+    .text-btn:active {
+      background: rgba(229, 190, 92, 0.12);
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    .error-msg {
+      display: none;
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error);
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .error-msg.is-visible {
+      display: block;
+    }
+
+    .expr-badge {
+      display: none;
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(229, 190, 92, 0.13);
+      border: 1px solid rgba(229, 190, 92, 0.36);
+      color: var(--gold-bright);
+      font-size: 0.9rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+
+    .expr-badge.is-visible {
+      display: block;
+    }
+
+    /* Result Boxes */
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .result-box {
+      background: linear-gradient(180deg, #164430 0%, #0f2f21 100%);
+      border: 1px solid rgba(229, 190, 92, 0.32);
+      border-radius: var(--radius-lg);
+      padding: 18px 8px 15px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-box::before,
+    .reverse-result::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 16%;
+      right: 16%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold-bright), transparent);
+      opacity: 0.85;
+    }
+
+    .result-value {
+      font-size: clamp(1.55rem, 6.4vw, 2.2rem);
+      font-weight: 800;
+      color: var(--gold-bright);
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .result-label {
+      margin-top: 7px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .reverse-result {
+      background: linear-gradient(180deg, #164430 0%, #0f2f21 100%);
+      border: 1px solid rgba(229, 190, 92, 0.36);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .reverse-result-val {
+      font-size: clamp(1.9rem, 7.5vw, 2.6rem);
+      font-weight: 800;
+      color: var(--gold-bright);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    .reverse-result-lbl {
+      margin-top: 5px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* Action Bar (4 compact buttons + print) */
+    .action-bar {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .action-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 9px 2px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(229, 190, 92, 0.28);
+      background: rgba(16, 48, 34, 0.85);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+      white-space: nowrap;
+    }
+
+    .action-btn:active {
+      transform: scale(0.95);
+      border-color: var(--gold-bright);
+      background: rgba(229, 190, 92, 0.16);
+    }
+
+    .action-icon {
+      color: var(--gold-bright);
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    /* Detail List */
+    .detail-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 4px 18px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .detail-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid rgba(229, 190, 92, 0.14);
+    }
+
+    .detail-row:last-child {
+      border-bottom: none;
+    }
+
+    .detail-name {
+      font-size: 0.94rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .detail-val {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    /* Collapsible Panels */
+    .panel-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .panel-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 18px;
+      border: none;
+      background: transparent;
+      color: var(--gold-bright);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .panel-toggle-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-chevron {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      transition: transform 0.2s ease;
+    }
+
+    .panel-card.is-open .panel-chevron {
+      transform: rotate(180deg);
+    }
+
+    .panel-body {
+      display: none;
+      padding: 0 18px 16px;
+      border-top: 1px solid rgba(229, 190, 92, 0.14);
+    }
+
+    .panel-card.is-open .panel-body {
+      display: block;
+    }
+
+    .rate-wrap {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rate-input {
+      width: 100%;
+      height: 48px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid rgba(229, 190, 92, 0.34);
+      background: rgba(5, 20, 14, 0.78);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.1rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+
+    .rate-input::placeholder {
+      color: rgba(182, 201, 190, 0.45);
+      font-weight: 500;
+    }
+
+    .rate-input:focus {
+      border-color: var(--card-border-focus);
+      box-shadow: 0 0 0 3px rgba(229, 190, 92, 0.18);
+    }
+
+    .price-output {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(6, 22, 15, 0.72);
+      border: 1px solid rgba(229, 190, 92, 0.22);
+    }
+
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .price-row-label {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .price-row-val {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--gold-bright);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    /* Split Controls */
+    .split-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-btn {
+      width: 48px;
+      height: 48px;
+      flex: 0 0 48px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid rgba(229, 190, 92, 0.38);
+      background: rgba(9, 30, 21, 0.9);
+      color: var(--gold-bright);
+      font-size: 1.4rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .step-btn:active {
+      transform: scale(0.93);
+      background: rgba(229, 190, 92, 0.18);
+    }
+
+    .split-input {
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+    }
+
+    .split-hero {
+      padding: 12px 10px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(180deg, #164430 0%, #0e2c1f 100%);
+      border: 1px solid rgba(229, 190, 92, 0.34);
+      text-align: center;
+    }
+
+    .split-hero-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .split-hero-val {
+      margin-top: 4px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--gold-bright);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Multi-plot Controls */
+    .plot-add-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 6px;
+    }
+
+    .gold-btn,
+    .ghost-btn {
+      padding: 0 12px;
+      height: 48px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .gold-btn {
+      border: none;
+      background: linear-gradient(180deg, #f8e29c 0%, #dfba58 100%);
+      color: #091d14;
+    }
+
+    .ghost-btn {
+      border: 1.5px solid rgba(255, 130, 112, 0.45);
+      background: rgba(255, 107, 87, 0.1);
+      color: var(--error);
+    }
+
+    .gold-btn:active,
+    .ghost-btn:active {
+      transform: scale(0.96);
+    }
+
+    .plot-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .plot-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(6, 22, 15, 0.72);
+      border: 1px solid rgba(229, 190, 92, 0.18);
+      font-size: 0.9rem;
+    }
+
+    .plot-item-val {
+      font-weight: 700;
+      color: var(--gold-bright);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .plot-item-val.is-minus {
+      color: var(--error);
+    }
+
+    .plot-del {
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      font-size: 1.15rem;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+
+    /* History */
+    .history-list {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-empty {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 8px 0;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(6, 22, 15, 0.72);
+      border: 1px solid rgba(229, 190, 92, 0.18);
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      font-family: inherit;
+      color: var(--text-main);
+    }
+
+    .history-item:active {
+      border-color: var(--gold);
+      background: rgba(229, 190, 92, 0.1);
+    }
+
+    .history-name {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+
+    .history-main {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .history-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .history-meta {
+      font-size: 0.72rem;
+      color: rgba(182, 201, 190, 0.7);
+      white-space: nowrap;
+    }
+
+    .history-footer {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .history-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: rgba(229, 190, 92, 0.18);
+      color: var(--gold-bright);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(18px);
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(246, 220, 141, 0.96);
+      color: #081c13;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .footer {
+      margin-top: 4px;
+      padding: 10px 10px 4px;
+      text-align: center;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: rgba(182, 201, 190, 0.78);
+    }
+
+    @media (max-width: 360px) {
+      .result-value {
+        font-size: 1.38rem;
+      }
+
+      .mode-tab {
+        font-size: 0.74rem;
+      }
+
+      .action-btn {
+        font-size: 0.68rem;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111111 !important;
+        padding: 12px !important;
+      }
+
+      .install-btn,
+      .ios-tip,
+      .mode-tabs,
+      .action-bar,
+      .quick-chips,
+      .split-chips,
+      .step-btn,
+      .clear-btn,
+      .rev-clear-row,
+      #multiPanel,
+      #historyPanel,
+      .toast {
+        display: none !important;
+      }
+
+      .app {
+        max-width: 100% !important;
+      }
+
+      .input-card,
+      .result-box,
+      .reverse-result,
+      .detail-card,
+      .panel-card,
+      .split-hero,
+      .price-output {
+        background: #ffffff !important;
+        color: #111111 !important;
+        border: 1px solid #999999 !important;
+        box-shadow: none !important;
+      }
+
+      .title,
+      .result-value,
+      .reverse-result-val,
+      .detail-val,
+      .price-row-val,
+      .split-hero-val,
+      .input-label,
+      .rev-label,
+      .panel-toggle {
+        color: #111111 !important;
+        -webkit-text-fill-color: #111111 !important;
+        background: none !important;
+      }
+
+      .detail-name,
+      .price-row-label,
+      .subtitle,
+      .footer,
+      .split-hero-label {
+        color: #333333 !important;
+      }
+
+      .panel-card:not(#splitPanel):not(#pricePanel) {
+        display: none !important;
+      }
+
+      .panel-body {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="header-top">
+        <img class="app-icon" src="./icon.svg?v=6" alt="" width="50" height="50">
+        <div class="header-text">
+          <h1 class="title">बाबर कैलकुलेटर</h1>
+          <p class="subtitle">डिसमिल डालें, कट्ठा–धुर तुरंत पाएँ</p>
+        </div>
+        <button id="installBtn" class="install-btn" type="button">
+          <span>⬇</span><span>इंस्टॉल</span>
+        </button>
+      </div>
+      <p id="iosTip" class="ios-tip">iPhone में इंस्टॉल करने के लिए Safari में Share दबाएँ और “Add to Home Screen”
+        चुनें।</p>
+    </header>
+
+    <!-- 3-Mode Switcher -->
+    <nav class="mode-tabs" aria-label="मोड चुनें">
+      <button id="tabD2K" class="mode-tab is-active" type="button" aria-pressed="true">डिसमिल → कट्ठा</button>
+      <button id="tabK2D" class="mode-tab" type="button" aria-pressed="false">कट्ठा → डिसमिल</button>
+      <button id="tabLW" class="mode-tab" type="button" aria-pressed="false">लंबाई × चौड़ाई</button>
+    </nav>
+
+    <!-- Mode 1: Decimal -> Kattha -->
+    <section id="d2kSection" class="input-card" aria-label="डिसमिल इनपुट">
+      <div class="input-label-row">
+        <label class="input-label" for="decimalInput">डिसमिल</label>
+      </div>
+      <div class="input-wrap">
+        <input id="decimalInput" class="decimal-input" type="text" inputmode="text" autocomplete="off" autocorrect="off"
+          autocapitalize="off" spellcheck="false" placeholder="जैसे 4.5 या 4.5+6.5" aria-describedby="errorMsg">
+        <button id="clearBtn" class="clear-btn" type="button" aria-label="साफ़ करें">×</button>
+      </div>
+      <p id="exprBadge" class="expr-badge" aria-live="polite"></p>
+      <div class="quick-chips" aria-label="त्वरित मान">
+        <button class="chip" type="button" data-val="1">1</button>
+        <button class="chip" type="button" data-val="2.5">2.5</button>
+        <button class="chip" type="button" data-val="4.5">4.5</button>
+        <button class="chip" type="button" data-val="10">10</button>
+        <button class="chip" type="button" data-val="20">20</button>
+        <button class="chip" type="button" data-val="62">62</button>
+      </div>
+      <p id="errorMsg" class="error-msg" role="alert" aria-live="polite">सिर्फ़ सही संख्या लिखें</p>
+    </section>
+
+    <!-- Mode 2: Kattha-Dhur-Dhurki -> Decimal -->
+    <section id="k2dSection" class="input-card is-hidden" aria-label="कट्ठा धुर धुरकी इनपुट">
+      <div class="reverse-grid">
+        <div class="rev-field">
+          <label class="rev-label" for="revKattha">कट्ठा</label>
+          <input id="revKattha" class="rev-input" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+        </div>
+        <div class="rev-field">
+          <label class="rev-label" for="revDhur">धुर</label>
+          <input id="revDhur" class="rev-input" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+        </div>
+        <div class="rev-field">
+          <label class="rev-label" for="revDhurki">धुरकी</label>
+          <input id="revDhurki" class="rev-input" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+        </div>
+      </div>
+      <div class="rev-clear-row">
+        <span class="hint-text">तुरंत डिसमिल और वर्ग फीट निकलेगा</span>
+        <button id="revClearBtn" class="text-btn" type="button">साफ़ करें</button>
+      </div>
+      <p id="revErrorMsg" class="error-msg" role="alert" aria-live="polite">सिर्फ़ सही संख्या लिखें</p>
+    </section>
+
+    <!-- Mode 3: Length x Width (4-side optional average) -->
+    <section id="lwSection" class="input-card is-hidden" aria-label="खेत की लंबाई चौड़ाई">
+      <div class="input-label-row">
+        <span class="input-label">खेत की नाप (इकाई चुनें)</span>
+      </div>
+      <div class="unit-chips" style="margin-top:0;">
+        <button class="unit-chip is-active" type="button" data-unit="ft">फीट</button>
+        <button class="unit-chip" type="button" data-unit="yd">गज़</button>
+        <button class="unit-chip" type="button" data-unit="kadi">कड़ी</button>
+      </div>
+      <div class="lw-grid">
+        <div class="rev-field">
+          <label class="rev-label" for="len1">लंबाई 1 (उत्तर)</label>
+          <input id="len1" class="rev-input" type="text" inputmode="decimal" autocomplete="off" placeholder="जैसे 60">
+        </div>
+        <div class="rev-field">
+          <label class="rev-label" for="len2">लंबाई 2 (दक्षिण, ऐच्छिक)</label>
+          <input id="len2" class="rev-input" type="text" inputmode="decimal" autocomplete="off" placeholder="बराबर">
+        </div>
+        <div class="rev-field">
+          <label class="rev-label" for="wid1">चौड़ाई 1 (पूर्व)</label>
+          <input id="wid1" class="rev-input" type="text" inputmode="decimal" autocomplete="off" placeholder="जैसे 40">
+        </div>
+        <div class="rev-field">
+          <label class="rev-label" for="wid2">चौड़ाई 2 (पश्चिम, ऐच्छिक)</label>
+          <input id="wid2" class="rev-input" type="text" inputmode="decimal" autocomplete="off" placeholder="बराबर">
+        </div>
+      </div>
+      <div class="rev-clear-row">
+        <span class="hint-text">तिरछे खेत में दोनों भुजाओं का औसत</span>
+        <button id="lwClearBtn" class="text-btn" type="button">साफ़ करें</button>
+      </div>
+      <p id="lwErrorMsg" class="error-msg" role="alert" aria-live="polite">सिर्फ़ सही संख्या लिखें</p>
+    </section>
+
+    <!-- Primary Result (Kattha / Dhur / Dhurki) -->
+    <section id="d2kResult" class="result-grid" aria-live="polite" aria-label="परिणाम">
+      <div class="result-box">
+        <div id="katthaVal" class="result-value">0</div>
+        <div class="result-label">कट्ठा</div>
+      </div>
+      <div class="result-box">
+        <div id="dhurVal" class="result-value">0</div>
+        <div class="result-label">धुर</div>
+      </div>
+      <div class="result-box">
+        <div id="dhurkiVal" class="result-value">0.00</div>
+        <div class="result-label">धुरकी</div>
+      </div>
+    </section>
+
+    <!-- Secondary Big Card for Reverse / LW -->
+    <section id="k2dResult" class="reverse-result is-hidden" aria-live="polite" aria-label="डिसमिल परिणाम">
+      <div id="revDecimalVal" class="reverse-result-val">0.00</div>
+      <div class="reverse-result-lbl">डिसमिल</div>
+    </section>
+
+    <!-- Action Bar -->
+    <section class="action-bar" aria-label="विकल्प">
+      <button id="copyBtn" class="action-btn" type="button">
+        <span class="action-icon">⧉</span><span>कॉपी</span>
+      </button>
+      <button id="shareBtn" class="action-btn" type="button">
+        <span class="action-icon">↗</span><span>शेयर</span>
+      </button>
+      <button id="speakBtn" class="action-btn" type="button">
+        <span class="action-icon">🔊</span><span>सुनें</span>
+      </button>
+      <button id="saveBtn" class="action-btn" type="button">
+        <span class="action-icon">★</span><span>सेव</span>
+      </button>
+      <button id="printBtn" class="action-btn" type="button">
+        <span class="action-icon">⎙</span><span>पर्ची</span>
+      </button>
+    </section>
+
+    <!-- Detail List -->
+    <section class="detail-card" aria-label="विस्तृत जानकारी">
+      <div class="detail-row">
+        <span class="detail-name">कुल कट्ठा</span>
+        <span id="totalKatthaVal" class="detail-val">0.00</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-name">कुल धुर</span>
+        <span id="totalDhurVal" class="detail-val">0.00</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-name">डिसमिल</span>
+        <span id="decimalEchoVal" class="detail-val">0.00</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-name">वर्ग फीट</span>
+        <span id="sqftVal" class="detail-val">0.00</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-name">वर्ग मीटर</span>
+        <span id="sqmVal" class="detail-val">0.00</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-name">कुल बीघा</span>
+        <span id="bighaVal" class="detail-val">0.00</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-name">एकड़</span>
+        <span id="acreVal" class="detail-val">0.000</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-name">हेक्टेयर</span>
+        <span id="hectareVal" class="detail-val">0.0000</span>
+      </div>
+    </section>
+
+    <!-- Split / Batwara Calculator -->
+    <section id="splitPanel" class="panel-card is-open" aria-label="बँटवारा हिस्सा">
+      <button id="splitToggle" class="panel-toggle" type="button" aria-expanded="true">
+        <span class="panel-toggle-left"><span>÷</span><span>बँटवारा (हिस्सा) निकालें</span></span>
+        <span class="panel-chevron">▾</span>
+      </button>
+      <div class="panel-body">
+        <div class="rate-wrap">
+          <label class="input-label" for="peopleInput">कितने आदमी / हिस्से</label>
+          <div class="split-controls">
+            <button id="peopleMinus" class="step-btn" type="button" aria-label="कम करें">−</button>
+            <input id="peopleInput" class="rate-input split-input" type="text" inputmode="numeric" autocomplete="off"
+              placeholder="जैसे 5">
+            <button id="peoplePlus" class="step-btn" type="button" aria-label="बढ़ाएँ">+</button>
+          </div>
+          <div class="split-chips" aria-label="लोगों की संख्या">
+            <button class="split-chip" type="button" data-people="2">2</button>
+            <button class="split-chip" type="button" data-people="3">3</button>
+            <button class="split-chip" type="button" data-people="4">4</button>
+            <button class="split-chip" type="button" data-people="5">5</button>
+            <button class="split-chip" type="button" data-people="6">6</button>
+            <button class="split-chip" type="button" data-people="8">8</button>
+          </div>
+          <div class="split-hero">
+            <div id="splitHeroLabel" class="split-hero-label">1 आदमी का हिस्सा</div>
+            <div id="splitHeroVal" class="split-hero-val">0 कट्ठा, 0 धुर, 0.00 धुरकी</div>
+          </div>
+          <div class="price-output">
+            <div class="price-row"><span class="price-row-label">डिसमिल (प्रति आदमी)</span><span id="splitDecimalVal"
+                class="price-row-val">0.00</span></div>
+            <div class="price-row"><span class="price-row-label">कुल कट्ठा (प्रति आदमी)</span><span
+                id="splitTotalKatthaVal" class="price-row-val">0.00</span></div>
+            <div class="price-row"><span class="price-row-label">कुल धुर (प्रति आदमी)</span><span id="splitTotalDhurVal"
+                class="price-row-val">0.00</span></div>
+            <div class="price-row"><span class="price-row-label">वर्ग फीट (प्रति आदमी)</span><span id="splitSqftVal"
+                class="price-row-val">0.00</span></div>
+            <div class="price-row"><span class="price-row-label">वर्ग मीटर (प्रति आदमी)</span><span id="splitSqmVal"
+                class="price-row-val">0.00</span></div>
+            <div id="splitPriceRow" class="price-row is-hidden"><span class="price-row-label">क़ीमत (प्रति
+                आदमी)</span><span id="splitPriceVal" class="price-row-val">₹ 0</span></div>
+          </div>
+          <p id="splitErrorMsg" class="error-msg" role="alert" aria-live="polite">सिर्फ़ सही संख्या लिखें</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Multi-Plot Total -->
+    <section id="multiPanel" class="panel-card" aria-label="कई प्लॉट जोड़ें या घटाएँ">
+      <button id="multiToggle" class="panel-toggle" type="button" aria-expanded="false">
+        <span class="panel-toggle-left"><span>±</span><span>कई प्लॉट जोड़ें / घटाएँ</span><span id="plotCount"
+            class="history-badge">0</span></span>
+        <span class="panel-chevron">▾</span>
+      </button>
+      <div class="panel-body">
+        <div class="rate-wrap">
+          <div class="plot-add-row">
+            <input id="plotInput" class="rate-input" type="text" inputmode="decimal" autocomplete="off"
+              placeholder="डिसमिल (जैसे 12.5)">
+            <button id="plotAddBtn" class="gold-btn" type="button">+ जोड़ें</button>
+            <button id="plotSubBtn" class="ghost-btn" type="button">− घटाएँ</button>
+          </div>
+          <div id="plotList" class="plot-list"></div>
+          <div class="price-output">
+            <div class="price-row"><span class="price-row-label">कुल जोड़ (डिसमिल)</span><span id="plotTotalDec"
+                class="price-row-val">0.00</span></div>
+            <div class="price-row"><span class="price-row-label">कट्ठा–धुर–धुरकी</span><span id="plotTotalKdd"
+                class="price-row-val">0 क 0 धु 0.00</span></div>
+          </div>
+          <div class="rev-clear-row" style="margin-top:2px;">
+            <button id="plotClearBtn" class="text-btn" type="button">सभी हटाएँ</button>
+            <button id="plotApplyBtn" class="text-btn" type="button">मुख्य में भेजें →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Price & Stamp Duty Estimator -->
+    <section id="pricePanel" class="panel-card" aria-label="क़ीमत अनुमान">
+      <button id="priceToggle" class="panel-toggle" type="button" aria-expanded="false">
+        <span class="panel-toggle-left"><span>₹</span><span>ज़मीन की क़ीमत व स्टांप अनुमान</span></span>
+        <span class="panel-chevron">▾</span>
+      </button>
+      <div class="panel-body">
+        <div class="rate-wrap">
+          <label class="input-label" for="rateInput">प्रति डिसमिल दर (₹)</label>
+          <input id="rateInput" class="rate-input" type="text" inputmode="decimal" autocomplete="off"
+            placeholder="जैसे 500000">
+          <label class="input-label" for="dutyInput">रजिस्ट्री + स्टांप अनुमान (%)</label>
+          <input id="dutyInput" class="rate-input" type="text" inputmode="decimal" autocomplete="off" value="6"
+            placeholder="जैसे 6">
+          <div class="price-output">
+            <div class="price-row"><span class="price-row-label">कुल ज़मीन क़ीमत</span><span id="totalPriceVal"
+                class="price-row-val">₹ 0</span></div>
+            <div class="price-row"><span class="price-row-label">प्रति कट्ठा दर</span><span id="perKatthaRateVal"
+                class="price-row-val">₹ 0</span></div>
+            <div class="price-row"><span class="price-row-label">अनुमानित रजिस्ट्री खर्च</span><span id="dutyAmtVal"
+                class="price-row-val">₹ 0</span></div>
+            <div class="price-row"><span class="price-row-label">कुल अनुमानित लागत</span><span id="grandTotalVal"
+                class="price-row-val">₹ 0</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Saved History with Plot Name -->
+    <section id="historyPanel" class="panel-card" aria-label="सेव किया गया हिसाब">
+      <button id="historyToggle" class="panel-toggle" type="button" aria-expanded="false">
+        <span class="panel-toggle-left"><span>◷</span><span>पिछला हिसाब</span><span id="historyCount"
+            class="history-badge">0</span></span>
+        <span class="panel-chevron">▾</span>
+      </button>
+      <div class="panel-body">
+        <div class="rate-wrap">
+          <input id="saveNameInput" class="rate-input" type="text" autocomplete="off"
+            placeholder="नाम / खेसरा (ऐच्छिक, जैसे खेसरा 245)">
+        </div>
+        <p id="historyEmpty" class="history-empty">अभी कोई हिसाब सेव नहीं है। ऊपर “सेव” दबाएँ।</p>
+        <div id="historyList" class="history-list"></div>
+        <div id="historyFooter" class="history-footer is-hidden">
+          <button id="clearHistoryBtn" class="text-btn" type="button">सभी हटाएँ</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      यह सरकारी टूल नहीं है। रजिस्ट्री या बँटवारे से पहले अमीन से पुष्टि करें।
+    </footer>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Locked calculation constants
+      const LAGGI_HAATH = 6.5;
+      const HAATH_FT = 1.5;
+      const SQFT_PER_DHUR = (LAGGI_HAATH * HAATH_FT) * (LAGGI_HAATH * HAATH_FT); // 95.0625
+      const SQFT_PER_DECIMAL = 435.6;
+      const SQM_PER_SQFT = 0.09290304;
+      const DHUR_PER_KATTHA = 20;
+      const KATTHA_PER_BIGHA = 20;
+      const DHURKI_PER_DHUR = 20;
+      const DECIMAL_PER_ACRE = 100;
+      const DECIMAL_PER_HECTARE = 247.105381;
+      const MAX_DECIMAL = 10000000;
+      const HISTORY_KEY = "babar_calc_history_v1";
+      const MAX_HISTORY = 15;
+
+      const UNIT_TO_FT = { ft: 1, yd: 3, kadi: 0.66 };
+      const HINDI_DIGITS = { "०": "0", "१": "1", "२": "2", "३": "3", "४": "4", "५": "5", "६": "6", "७": "7", "८": "8", "९": "9" };
+
+      let currentMode = "d2k";
+      let lwUnit = "ft";
+      let plots = [];
+      let currentResult = { valid: true, decimal: 0, kattha: 0, dhur: 0, dhurki: 0, totalKattha: 0, totalDhur: 0, sqft: 0, sqm: 0 };
+      let toastTimer = null;
+
+      // Elements
+      const tabD2K = document.getElementById("tabD2K");
+      const tabK2D = document.getElementById("tabK2D");
+      const tabLW = document.getElementById("tabLW");
+      const d2kSection = document.getElementById("d2kSection");
+      const k2dSection = document.getElementById("k2dSection");
+      const lwSection = document.getElementById("lwSection");
+      const d2kResult = document.getElementById("d2kResult");
+      const k2dResult = document.getElementById("k2dResult");
+
+      const inputEl = document.getElementById("decimalInput");
+      const clearBtn = document.getElementById("clearBtn");
+      const exprBadge = document.getElementById("exprBadge");
+      const errorEl = document.getElementById("errorMsg");
+
+      const revKatthaEl = document.getElementById("revKattha");
+      const revDhurEl = document.getElementById("revDhur");
+      const revDhurkiEl = document.getElementById("revDhurki");
+      const revClearBtn = document.getElementById("revClearBtn");
+      const revErrorEl = document.getElementById("revErrorMsg");
+      const revDecimalVal = document.getElementById("revDecimalVal");
+
+      const len1 = document.getElementById("len1");
+      const len2 = document.getElementById("len2");
+      const wid1 = document.getElementById("wid1");
+      const wid2 = document.getElementById("wid2");
+      const lwClearBtn = document.getElementById("lwClearBtn");
+      const lwErrorEl = document.getElementById("lwErrorMsg");
+
+      const katthaEl = document.getElementById("katthaVal");
+      const dhurEl = document.getElementById("dhurVal");
+      const dhurkiEl = document.getElementById("dhurkiVal");
+      const totalKatthaEl = document.getElementById("totalKatthaVal");
+      const totalDhurEl = document.getElementById("totalDhurVal");
+      const decimalEchoEl = document.getElementById("decimalEchoVal");
+      const sqftEl = document.getElementById("sqftVal");
+      const sqmEl = document.getElementById("sqmVal");
+      const bighaEl = document.getElementById("bighaVal");
+      const acreEl = document.getElementById("acreVal");
+      const hectareEl = document.getElementById("hectareVal");
+
+      const copyBtn = document.getElementById("copyBtn");
+      const shareBtn = document.getElementById("shareBtn");
+      const speakBtn = document.getElementById("speakBtn");
+      const saveBtn = document.getElementById("saveBtn");
+      const printBtn = document.getElementById("printBtn");
+
+      const splitPanel = document.getElementById("splitPanel");
+      const splitToggle = document.getElementById("splitToggle");
+      const peopleInput = document.getElementById("peopleInput");
+      const peopleMinus = document.getElementById("peopleMinus");
+      const peoplePlus = document.getElementById("peoplePlus");
+      const splitHeroLabel = document.getElementById("splitHeroLabel");
+      const splitHeroVal = document.getElementById("splitHeroVal");
+      const splitDecimalVal = document.getElementById("splitDecimalVal");
+      const splitTotalKatthaVal = document.getElementById("splitTotalKatthaVal");
+      const splitTotalDhurVal = document.getElementById("splitTotalDhurVal");
+      const splitSqftVal = document.getElementById("splitSqftVal");
+      const splitSqmVal = document.getElementById("splitSqmVal");
+      const splitPriceRow = document.getElementById("splitPriceRow");
+      const splitPriceVal = document.getElementById("splitPriceVal");
+      const splitErrorMsg = document.getElementById("splitErrorMsg");
+
+      const multiPanel = document.getElementById("multiPanel");
+      const multiToggle = document.getElementById("multiToggle");
+      const plotCount = document.getElementById("plotCount");
+      const plotInput = document.getElementById("plotInput");
+      const plotAddBtn = document.getElementById("plotAddBtn");
+      const plotSubBtn = document.getElementById("plotSubBtn");
+      const plotList = document.getElementById("plotList");
+      const plotTotalDec = document.getElementById("plotTotalDec");
+      const plotTotalKdd = document.getElementById("plotTotalKdd");
+      const plotClearBtn = document.getElementById("plotClearBtn");
+      const plotApplyBtn = document.getElementById("plotApplyBtn");
+
+      const pricePanel = document.getElementById("pricePanel");
+      const priceToggle = document.getElementById("priceToggle");
+      const rateInput = document.getElementById("rateInput");
+      const dutyInput = document.getElementById("dutyInput");
+      const totalPriceVal = document.getElementById("totalPriceVal");
+      const perKatthaRateVal = document.getElementById("perKatthaRateVal");
+      const dutyAmtVal = document.getElementById("dutyAmtVal");
+      const grandTotalVal = document.getElementById("grandTotalVal");
+
+      const historyPanel = document.getElementById("historyPanel");
+      const historyToggle = document.getElementById("historyToggle");
+      const saveNameInput = document.getElementById("saveNameInput");
+      const historyCount = document.getElementById("historyCount");
+      const historyEmpty = document.getElementById("historyEmpty");
+      const historyList = document.getElementById("historyList");
+      const historyFooter = document.getElementById("historyFooter");
+      const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+
+      const toastEl = document.getElementById("toast");
+
+      function normalizeInput(raw) {
+        return raw.trim().replace(/[०-९]/g, function (ch) { return HINDI_DIGITS[ch]; }).replace(/,/g, ".");
+      }
+
+      function parsePositiveNumber(raw, allowEmpty) {
+        const normalized = normalizeInput(raw);
+        if (normalized === "") return allowEmpty ? { ok: true, value: 0, empty: true } : { ok: false };
+        if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(normalized)) return { ok: false };
+        const n = Number(normalized);
+        if (!Number.isFinite(n) || n < 0) return { ok: false };
+        return { ok: true, value: n, empty: false };
+      }
+
+      function formatINR(num) {
+        if (!Number.isFinite(num) || num <= 0) return "₹ 0";
+        return "₹ " + Math.round(num).toLocaleString("en-IN");
+      }
+
+      function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add("is-visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.classList.remove("is-visible"); }, 2000);
+      }
+
+      function setErrorState(el, msgEl, show) {
+        if (el) el.classList.toggle("is-error", show);
+        if (msgEl) msgEl.classList.toggle("is-visible", show);
+      }
+
+      function calculate(decimal) {
+        const sqft = decimal * SQFT_PER_DECIMAL;
+        const totalDhur = sqft / SQFT_PER_DHUR;
+        const t = Math.round(totalDhur * (DHURKI_PER_DHUR * 100));
+        const kattha = Math.floor(t / (DHUR_PER_KATTHA * DHURKI_PER_DHUR * 100));
+        const dhur = Math.floor((t % (DHUR_PER_KATTHA * DHURKI_PER_DHUR * 100)) / (DHURKI_PER_DHUR * 100));
+        const dhurki = (t % (DHURKI_PER_DHUR * 100)) / 100;
+        const totalKattha = totalDhur / DHUR_PER_KATTHA;
+        const sqm = sqft * SQM_PER_SQFT;
+
+        return { valid: true, kattha: kattha, dhur: dhur, dhurki: dhurki, totalKattha: totalKattha, totalDhur: totalDhur, decimal: decimal, sqft: sqft, sqm: sqm };
+      }
+
+      function setZeros() {
+        katthaEl.textContent = "0";
+        dhurEl.textContent = "0";
+        dhurkiEl.textContent = "0.00";
+        revDecimalVal.textContent = "0.00";
+        totalKatthaEl.textContent = "0.00";
+        totalDhurEl.textContent = "0.00";
+        decimalEchoEl.textContent = "0.00";
+        sqftEl.textContent = "0.00";
+        sqmEl.textContent = "0.00";
+        bighaEl.textContent = "0.00";
+        acreEl.textContent = "0.000";
+        hectareEl.textContent = "0.0000";
+        currentResult = { valid: false, decimal: 0, kattha: 0, dhur: 0, dhurki: 0, totalKattha: 0, totalDhur: 0, sqft: 0, sqm: 0 };
+        updatePrice();
+        updateSplit();
+      }
+
+      function renderResult(r) {
+        currentResult = r;
+        katthaEl.textContent = String(r.kattha);
+        dhurEl.textContent = String(r.dhur);
+        dhurkiEl.textContent = r.dhurki.toFixed(2);
+        revDecimalVal.textContent = r.decimal.toFixed(2);
+
+        totalKatthaEl.textContent = r.totalKattha.toFixed(2);
+        totalDhurEl.textContent = r.totalDhur.toFixed(2);
+        decimalEchoEl.textContent = r.decimal.toFixed(2);
+        sqftEl.textContent = r.sqft.toFixed(2);
+        sqmEl.textContent = r.sqm.toFixed(2);
+        bighaEl.textContent = (r.totalKattha / KATTHA_PER_BIGHA).toFixed(2);
+        acreEl.textContent = (r.decimal / DECIMAL_PER_ACRE).toFixed(3);
+        hectareEl.textContent = (r.decimal / DECIMAL_PER_HECTARE).toFixed(4);
+        updatePrice();
+        updateSplit();
+      }
+
+      function parseDecimalExpression(normalized) {
+        const cleaned = normalized.replace(/\s+/g, "");
+        if (cleaned === "") return { ok: true, empty: true, value: 0, terms: 0, hasSub: false };
+        // Reject leading minus/plus or invalid characters
+        if (/^[-+]/.test(cleaned) || /[^0-9.+-]/.test(cleaned)) return { ok: false };
+        // Reject double operators like ++, +-, --, -+
+        if (/[+-]{2,}/.test(cleaned)) return { ok: false };
+
+        // Allow trailing + or - while user is still typing the next number
+        const working = cleaned.replace(/[+-]$/, "");
+        if (working === "") return { ok: false };
+
+        const tokens = working.split(/([+-])/);
+        let sum = 0;
+        let sign = 1;
+        let terms = 0;
+        let hasSub = false;
+
+        for (let i = 0; i < tokens.length; i++) {
+          const tok = tokens[i];
+          if (tok === "+") { sign = 1; continue; }
+          if (tok === "-") { sign = -1; hasSub = true; continue; }
+          if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(tok)) return { ok: false };
+          const n = Number(tok);
+          if (!Number.isFinite(n) || n < 0) return { ok: false };
+          sum += sign * n;
+          terms++;
+        }
+
+        if (!Number.isFinite(sum) || sum < 0 || sum >= MAX_DECIMAL) return { ok: false };
+        return { ok: true, empty: false, value: sum, terms: terms, hasSub: hasSub };
+      }
+
+      function updateD2K() {
+        const raw = inputEl.value;
+        clearBtn.classList.toggle("is-visible", raw.length > 0);
+        const normalized = normalizeInput(raw);
+        const parsed = parseDecimalExpression(normalized);
+
+        if (!parsed.ok) {
+          setErrorState(inputEl, errorEl, true);
+          if (exprBadge) { exprBadge.textContent = ""; exprBadge.classList.remove("is-visible"); }
+          setZeros();
+          return;
+        }
+
+        setErrorState(inputEl, errorEl, false);
+        if (exprBadge) {
+          if (!parsed.empty && parsed.terms > 1) {
+            exprBadge.textContent = parsed.terms + (parsed.hasSub ? " मान का हिसाब = " : " प्लॉट का कुल जोड़ = ") + parsed.value.toFixed(2) + " डिसमिल";
+            exprBadge.classList.add("is-visible");
+          } else {
+            exprBadge.textContent = "";
+            exprBadge.classList.remove("is-visible");
+          }
+        }
+        renderResult(calculate(parsed.value));
+      }
+
+      function updateK2D() {
+        const k = parsePositiveNumber(revKatthaEl.value, true);
+        const d = parsePositiveNumber(revDhurEl.value, true);
+        const dk = parsePositiveNumber(revDhurkiEl.value, true);
+        if (!k.ok || !d.ok || !dk.ok) { setErrorState(null, revErrorEl, true); setZeros(); return; }
+        const totalDhurInput = (k.value * DHUR_PER_KATTHA) + d.value + (dk.value / DHURKI_PER_DHUR);
+        const decimal = (totalDhurInput * SQFT_PER_DHUR) / SQFT_PER_DECIMAL;
+        if (!Number.isFinite(decimal) || decimal < 0 || decimal >= MAX_DECIMAL) { setErrorState(null, revErrorEl, true); setZeros(); return; }
+        setErrorState(null, revErrorEl, false);
+        renderResult(calculate(decimal));
+      }
+
+      function updateLW() {
+        const a1 = parsePositiveNumber(len1.value, true);
+        const a2 = parsePositiveNumber(len2.value, true);
+        const b1 = parsePositiveNumber(wid1.value, true);
+        const b2 = parsePositiveNumber(wid2.value, true);
+        if (!a1.ok || !a2.ok || !b1.ok || !b2.ok) { setErrorState(null, lwErrorEl, true); setZeros(); return; }
+        if (a1.empty && a2.empty && b1.empty && b2.empty) { setErrorState(null, lwErrorEl, false); renderResult(calculate(0)); return; }
+        const avgL = a2.empty ? a1.value : (a1.empty ? a2.value : (a1.value + a2.value) / 2);
+        const avgW = b2.empty ? b1.value : (b1.empty ? b2.value : (b1.value + b2.value) / 2);
+        const factor = UNIT_TO_FT[lwUnit] || 1;
+        const sqft = (avgL * factor) * (avgW * factor);
+        const decimal = sqft / SQFT_PER_DECIMAL;
+        if (!Number.isFinite(decimal) || decimal < 0 || decimal >= MAX_DECIMAL) { setErrorState(null, lwErrorEl, true); setZeros(); return; }
+        setErrorState(null, lwErrorEl, false);
+        renderResult(calculate(decimal));
+      }
+
+      function updatePrice() {
+        const parsed = parsePositiveNumber(rateInput.value, true);
+        const duty = parsePositiveNumber(dutyInput.value, true);
+        if (!parsed.ok || parsed.value <= 0) {
+          totalPriceVal.textContent = "₹ 0";
+          perKatthaRateVal.textContent = "₹ 0";
+          dutyAmtVal.textContent = "₹ 0";
+          grandTotalVal.textContent = "₹ 0";
+          updateSplitPrice();
+          return;
+        }
+        const ratePerDecimal = parsed.value;
+        const perKattha = ratePerDecimal * ((DHUR_PER_KATTHA * SQFT_PER_DHUR) / SQFT_PER_DECIMAL);
+        const total = currentResult.valid ? currentResult.decimal * ratePerDecimal : 0;
+        const dutyPct = duty.ok && duty.value >= 0 ? duty.value : 0;
+        const dutyAmt = total * (dutyPct / 100);
+        totalPriceVal.textContent = formatINR(total);
+        perKatthaRateVal.textContent = formatINR(perKattha);
+        dutyAmtVal.textContent = formatINR(dutyAmt);
+        grandTotalVal.textContent = formatINR(total + dutyAmt);
+        updateSplitPrice();
+      }
+
+      function getPeopleValue() {
+        const raw = normalizeInput(peopleInput.value);
+        if (raw === "") return { ok: true, empty: true, value: 0 };
+        if (!/^\d+$/.test(raw)) return { ok: false };
+        const n = Number(raw);
+        if (!Number.isInteger(n) || n < 1 || n > 10000) return { ok: false };
+        return { ok: true, empty: false, value: n };
+      }
+
+      function updateSplitPrice() {
+        const pv = getPeopleValue();
+        const parsedRate = parsePositiveNumber(rateInput.value, true);
+        if (!pv.ok || pv.empty || !parsedRate.ok || parsedRate.value <= 0 || !currentResult.valid || currentResult.decimal <= 0) {
+          splitPriceRow.classList.add("is-hidden");
+          splitPriceVal.textContent = "₹ 0";
+          return;
+        }
+        splitPriceRow.classList.remove("is-hidden");
+        splitPriceVal.textContent = formatINR((currentResult.decimal / pv.value) * parsedRate.value);
+      }
+
+      function updateSplit() {
+        const pv = getPeopleValue();
+        document.querySelectorAll(".split-chip").forEach(function (c) {
+          c.classList.toggle("is-active", !pv.empty && pv.ok && Number(c.getAttribute("data-people")) === pv.value);
+        });
+        if (!pv.ok) {
+          setErrorState(peopleInput, splitErrorMsg, true);
+          splitHeroLabel.textContent = "1 आदमी का हिस्सा";
+          splitHeroVal.textContent = "0 कट्ठा, 0 धुर, 0.00 धुरकी";
+          splitDecimalVal.textContent = "0.00";
+          splitTotalKatthaVal.textContent = "0.00";
+          splitTotalDhurVal.textContent = "0.00";
+          splitSqftVal.textContent = "0.00";
+          splitSqmVal.textContent = "0.00";
+          updateSplitPrice();
+          return;
+        }
+        setErrorState(peopleInput, splitErrorMsg, false);
+        if (pv.empty || !currentResult.valid || currentResult.decimal <= 0) {
+          splitHeroLabel.textContent = pv.empty ? "1 आदमी का हिस्सा" : pv.value + " में से 1 आदमी का हिस्सा";
+          splitHeroVal.textContent = "0 कट्ठा, 0 धुर, 0.00 धुरकी";
+          splitDecimalVal.textContent = "0.00";
+          splitTotalKatthaVal.textContent = "0.00";
+          splitTotalDhurVal.textContent = "0.00";
+          splitSqftVal.textContent = "0.00";
+          splitSqmVal.textContent = "0.00";
+          updateSplitPrice();
+          return;
+        }
+        const share = calculate(currentResult.decimal / pv.value);
+        splitHeroLabel.textContent = pv.value + " में से 1 आदमी का हिस्सा";
+        splitHeroVal.textContent = share.kattha + " कट्ठा, " + share.dhur + " धुर, " + share.dhurki.toFixed(2) + " धुरकी";
+        splitDecimalVal.textContent = share.decimal.toFixed(2);
+        splitTotalKatthaVal.textContent = share.totalKattha.toFixed(2);
+        splitTotalDhurVal.textContent = share.totalDhur.toFixed(2);
+        splitSqftVal.textContent = share.sqft.toFixed(2);
+        splitSqmVal.textContent = share.sqm.toFixed(2);
+        updateSplitPrice();
+      }
+
+      // Multi-plot logic
+      function renderPlots() {
+        plotCount.textContent = String(plots.length);
+        plotList.innerHTML = "";
+        let sum = 0;
+        plots.forEach(function (p, idx) {
+          sum += p.sign * p.val;
+          const row = document.createElement("div");
+          row.className = "plot-item";
+          const lbl = document.createElement("span");
+          lbl.textContent = "प्लॉट " + (idx + 1);
+          const val = document.createElement("span");
+          val.className = "plot-item-val" + (p.sign < 0 ? " is-minus" : "");
+          val.textContent = (p.sign > 0 ? "+ " : "− ") + p.val.toFixed(2) + " डिसमिल";
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "plot-del";
+          del.textContent = "×";
+          del.addEventListener("click", function () { plots.splice(idx, 1); renderPlots(); });
+          row.appendChild(lbl); row.appendChild(val); row.appendChild(del);
+          plotList.appendChild(row);
+        });
+        const clamped = Math.max(0, sum);
+        const r = calculate(clamped);
+        plotTotalDec.textContent = clamped.toFixed(2);
+        plotTotalKdd.textContent = r.kattha + " क " + r.dhur + " धु " + r.dhurki.toFixed(2);
+      }
+
+      function addPlot(sign) {
+        const parsed = parsePositiveNumber(plotInput.value, false);
+        if (!parsed.ok || parsed.value <= 0) { showToast("सही डिसमिल लिखें"); return; }
+        plots.push({ sign: sign, val: parsed.value });
+        plotInput.value = "";
+        renderPlots();
+      }
+
+      // Summary / Copy / Share / Speak
+      function buildSummaryText() {
+        const r = currentResult;
+        const name = saveNameInput.value.trim();
+        let text = "बाबर कैलकुलेटर";
+        if (name) text += " — " + name;
+        text +=
+          "\nडिसमिल: " + r.decimal.toFixed(2) +
+          "\nपरिणाम: " + r.kattha + " कट्ठा, " + r.dhur + " धुर, " + r.dhurki.toFixed(2) + " धुरकी" +
+          "\nकुल कट्ठा: " + r.totalKattha.toFixed(2) +
+          "\nकुल धुर: " + r.totalDhur.toFixed(2) +
+          "\nवर्ग फीट: " + r.sqft.toFixed(2) +
+          "\nवर्ग मीटर: " + r.sqm.toFixed(2) +
+          "\nबीघा: " + (r.totalKattha / KATTHA_PER_BIGHA).toFixed(2);
+        const parsedRate = parsePositiveNumber(rateInput.value, true);
+        if (parsedRate.ok && parsedRate.value > 0 && r.decimal > 0) {
+          text += "\nकुल क़ीमत: " + formatINR(r.decimal * parsedRate.value);
+        }
+        const pv = getPeopleValue();
+        if (pv.ok && !pv.empty && pv.value > 1 && r.decimal > 0) {
+          const share = calculate(r.decimal / pv.value);
+          text +=
+            "\n\nबँटवारा (" + pv.value + " आदमी):" +
+            "\n1 आदमी का हिस्सा: " + share.kattha + " कट्ठा, " + share.dhur + " धुर, " + share.dhurki.toFixed(2) + " धुरकी" +
+            "\nडिसमिल (प्रति आदमी): " + share.decimal.toFixed(2) +
+            "\nवर्ग फीट (प्रति आदमी): " + share.sqft.toFixed(2);
+          if (parsedRate.ok && parsedRate.value > 0) {
+            text += "\nक़ीमत (प्रति आदमी): " + formatINR(share.decimal * parsedRate.value);
+          }
+        }
+        return text;
+      }
+
+      async function copySummary() {
+        if (!currentResult.valid || currentResult.decimal <= 0) { showToast("पहले कोई सही मान डालें"); return; }
+        const text = buildSummaryText();
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); }
+          else {
+            const ta = document.createElement("textarea");
+            ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+            document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
+          }
+          showToast("कॉपी हो गया ✓");
+        } catch (_) { showToast("कॉपी नहीं हो सका"); }
+      }
+
+      async function shareSummary() {
+        if (!currentResult.valid || currentResult.decimal <= 0) { showToast("पहले कोई सही मान डालें"); return; }
+        const text = buildSummaryText();
+        if (navigator.share) {
+          try { await navigator.share({ title: "बाबर कैलकुलेटर", text: text }); return; }
+          catch (e) { if (e && e.name === "AbortError") return; }
+        }
+        await copySummary();
+      }
+
+      function speakSummary() {
+        if (!currentResult.valid || currentResult.decimal <= 0) { showToast("पहले कोई सही मान डालें"); return; }
+        if (!("speechSynthesis" in window)) { showToast("आवाज़ उपलब्ध नहीं है"); return; }
+        const r = currentResult;
+        let line = r.decimal.toFixed(2) + " डिसमिल का हिसाब है: " + r.kattha + " कट्ठा, " + r.dhur + " धुर, " + r.dhurki.toFixed(2) + " धुरकी।";
+        const pv = getPeopleValue();
+        if (pv.ok && !pv.empty && pv.value > 1) {
+          const share = calculate(r.decimal / pv.value);
+          line += " " + pv.value + " आदमी में एक का हिस्सा " + share.kattha + " कट्ठा, " + share.dhur + " धुर, " + share.dhurki.toFixed(2) + " धुरकी है।";
+        }
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(line);
+          u.lang = "hi-IN";
+          u.rate = 0.95;
+          window.speechSynthesis.speak(u);
+          showToast("सुन रहे हैं... 🔊");
+        } catch (_) { showToast("आवाज़ उपलब्ध नहीं है"); }
+      }
+
+      // History
+      function loadHistory() {
+        try { const raw = localStorage.getItem(HISTORY_KEY); const list = raw ? JSON.parse(raw) : []; return Array.isArray(list) ? list : []; }
+        catch (_) { return []; }
+      }
+      function saveHistoryList(list) { try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list)); } catch (_) { } }
+
+      function renderHistory() {
+        const list = loadHistory();
+        historyCount.textContent = String(list.length);
+        historyList.innerHTML = "";
+        if (list.length === 0) { historyEmpty.classList.remove("is-hidden"); historyFooter.classList.add("is-hidden"); return; }
+        historyEmpty.classList.add("is-hidden"); historyFooter.classList.remove("is-hidden");
+        list.forEach(function (item) {
+          const btn = document.createElement("button");
+          btn.type = "button"; btn.className = "history-item";
+          const left = document.createElement("div");
+          if (item.name) {
+            const nm = document.createElement("div");
+            nm.className = "history-name";
+            nm.textContent = item.name;
+            left.appendChild(nm);
+          }
+          const main = document.createElement("div");
+          main.className = "history-main";
+          main.textContent = item.decimal + " डिसमिल → " + item.kattha + " क " + item.dhur + " धु " + item.dhurki + " धुरकी";
+          const sub = document.createElement("div");
+          sub.className = "history-sub";
+          sub.textContent = item.sqft + " वर्ग फीट • " + item.sqm + " वर्ग मीटर";
+          left.appendChild(main); left.appendChild(sub);
+          const meta = document.createElement("span");
+          meta.className = "history-meta"; meta.textContent = item.time || "";
+          btn.appendChild(left); btn.appendChild(meta);
+          btn.addEventListener("click", function () {
+            switchMode("d2k");
+            inputEl.value = String(item.rawInput || item.decimal);
+            saveNameInput.value = item.name || "";
+            updateD2K();
+            showToast("हिसाब लोड हो गया");
+          });
+          historyList.appendChild(btn);
+        });
+      }
+
+      function saveCurrent() {
+        if (!currentResult.valid || currentResult.decimal <= 0) { showToast("पहले कोई सही मान डालें"); return; }
+        const now = new Date();
+        const entry = {
+          name: saveNameInput.value.trim(),
+          rawInput: currentMode === "d2k" ? inputEl.value.trim() : currentResult.decimal.toFixed(2),
+          decimal: currentResult.decimal.toFixed(2),
+          kattha: currentResult.kattha,
+          dhur: currentResult.dhur,
+          dhurki: currentResult.dhurki.toFixed(2),
+          sqft: currentResult.sqft.toFixed(2),
+          sqm: currentResult.sqm.toFixed(2),
+          time: String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0")
+        };
+        const list = loadHistory().filter(function (x) { return !(x.decimal === entry.decimal && (x.name || "") === entry.name); });
+        list.unshift(entry);
+        if (list.length > MAX_HISTORY) list.length = MAX_HISTORY;
+        saveHistoryList(list);
+        renderHistory();
+        showToast("हिसाब सेव हो गया ★");
+      }
+
+      function switchMode(mode) {
+        currentMode = mode;
+        const isD2K = mode === "d2k", isK2D = mode === "k2d", isLW = mode === "lw";
+        tabD2K.classList.toggle("is-active", isD2K); tabD2K.setAttribute("aria-pressed", String(isD2K));
+        tabK2D.classList.toggle("is-active", isK2D); tabK2D.setAttribute("aria-pressed", String(isK2D));
+        tabLW.classList.toggle("is-active", isLW); tabLW.setAttribute("aria-pressed", String(isLW));
+
+        d2kSection.classList.toggle("is-hidden", !isD2K);
+        k2dSection.classList.toggle("is-hidden", !isK2D);
+        lwSection.classList.toggle("is-hidden", !isLW);
+        d2kResult.classList.toggle("is-hidden", !isD2K);
+        k2dResult.classList.toggle("is-hidden", isD2K);
+
+        if (isD2K) updateD2K(); else if (isK2D) updateK2D(); else updateLW();
+      }
+
+      function togglePanel(panel, btn) {
+        const isOpen = panel.classList.toggle("is-open");
+        btn.setAttribute("aria-expanded", String(isOpen));
+      }
+
+      // Wire events
+      tabD2K.addEventListener("click", function () { switchMode("d2k"); });
+      tabK2D.addEventListener("click", function () { switchMode("k2d"); });
+      tabLW.addEventListener("click", function () { switchMode("lw"); });
+
+      inputEl.addEventListener("input", updateD2K);
+      clearBtn.addEventListener("click", function () { inputEl.value = ""; updateD2K(); inputEl.focus(); });
+      document.querySelectorAll(".chip").forEach(function (chip) {
+        chip.addEventListener("click", function () { inputEl.value = chip.getAttribute("data-val") || ""; updateD2K(); });
+      });
+
+      [revKatthaEl, revDhurEl, revDhurkiEl].forEach(function (el) { el.addEventListener("input", updateK2D); });
+      revClearBtn.addEventListener("click", function () { revKatthaEl.value = ""; revDhurEl.value = ""; revDhurkiEl.value = ""; updateK2D(); revKatthaEl.focus(); });
+
+      [len1, len2, wid1, wid2].forEach(function (el) { el.addEventListener("input", updateLW); });
+      lwClearBtn.addEventListener("click", function () { len1.value = ""; len2.value = ""; wid1.value = ""; wid2.value = ""; updateLW(); len1.focus(); });
+      document.querySelectorAll(".unit-chip").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          lwUnit = chip.getAttribute("data-unit") || "ft";
+          document.querySelectorAll(".unit-chip").forEach(function (c) { c.classList.toggle("is-active", c === chip); });
+          updateLW();
+        });
+      });
+
+      copyBtn.addEventListener("click", copySummary);
+      shareBtn.addEventListener("click", shareSummary);
+      speakBtn.addEventListener("click", speakSummary);
+      saveBtn.addEventListener("click", saveCurrent);
+      printBtn.addEventListener("click", function () { window.print(); });
+
+      splitToggle.addEventListener("click", function () { togglePanel(splitPanel, splitToggle); });
+      peopleInput.addEventListener("input", updateSplit);
+      peopleMinus.addEventListener("click", function () { const pv = getPeopleValue(); peopleInput.value = String(pv.ok && pv.value > 1 ? pv.value - 1 : 1); updateSplit(); });
+      peoplePlus.addEventListener("click", function () { const pv = getPeopleValue(); peopleInput.value = String(pv.ok && !pv.empty ? Math.min(10000, pv.value + 1) : 2); updateSplit(); });
+      document.querySelectorAll(".split-chip").forEach(function (chip) {
+        chip.addEventListener("click", function () { peopleInput.value = chip.getAttribute("data-people") || ""; updateSplit(); });
+      });
+
+      multiToggle.addEventListener("click", function () { togglePanel(multiPanel, multiToggle); });
+      plotAddBtn.addEventListener("click", function () { addPlot(1); });
+      plotSubBtn.addEventListener("click", function () { addPlot(-1); });
+      plotClearBtn.addEventListener("click", function () { plots = []; renderPlots(); });
+      plotApplyBtn.addEventListener("click", function () {
+        const total = Number(plotTotalDec.textContent) || 0;
+        if (total <= 0) { showToast("पहले कोई प्लॉट जोड़ें"); return; }
+        switchMode("d2k");
+        inputEl.value = total.toFixed(2);
+        updateD2K();
+        showToast("कुल डिसमिल लोड हो गया");
+      });
+
+      priceToggle.addEventListener("click", function () { togglePanel(pricePanel, priceToggle); });
+      rateInput.addEventListener("input", updatePrice);
+      dutyInput.addEventListener("input", updatePrice);
+
+      historyToggle.addEventListener("click", function () { togglePanel(historyPanel, historyToggle); });
+      clearHistoryBtn.addEventListener("click", function () { saveHistoryList([]); renderHistory(); showToast("सभी इतिहास हट गया"); });
+
+      // Init
+      updateD2K();
+      renderPlots();
+      renderHistory();
+
+      // PWA Install & Service Worker
+      const installBtn = document.getElementById("installBtn");
+      const iosTip = document.getElementById("iosTip");
+      let deferredPrompt = null;
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      if (!isStandalone && /iphone|ipad|ipod/i.test(navigator.userAgent) && iosTip) iosTip.classList.add("is-visible");
+
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault(); deferredPrompt = e;
+        if (installBtn && !isStandalone) installBtn.classList.add("is-visible");
+      });
+      if (installBtn) {
+        installBtn.addEventListener("click", async function () {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          try { await deferredPrompt.userChoice; } catch (_) { }
+          deferredPrompt = null; installBtn.classList.remove("is-visible");
+        });
+      }
+      window.addEventListener("appinstalled", function () {
+        deferredPrompt = null;
+        if (installBtn) installBtn.classList.remove("is-visible");
+        if (iosTip) iosTip.classList.remove("is-visible");
+      });
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () { navigator.serviceWorker.register("./sw.js").catch(function () { }); });
+      }
+    })();
+  </script>
+</body>
+
+</html>

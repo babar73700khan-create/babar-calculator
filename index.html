@@ -48,31 +48,26 @@
       font-family: "Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari", "Mangal", system-ui, -apple-system, sans-serif;
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
-      -webkit-overflow-scrolling: touch;
-      scroll-behavior: smooth;
     }
 
     body {
       width: 100%;
       min-height: 100vh;
-      min-height: 100dvh;
-      display: flex;
-      justify-content: center;
-      overflow-x: clip;
+      display: block;
       background-color: var(--bg-deep);
       background-image:
         radial-gradient(circle at 18% 0%, rgba(229, 190, 92, 0.14), transparent 44%),
         radial-gradient(circle at 85% 100%, rgba(32, 102, 69, 0.36), transparent 50%),
         linear-gradient(165deg, #0c291d 0%, #071a12 52%, #05130d 100%);
       padding:
-        max(18px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(40px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+        max(18px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(48px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
       -webkit-tap-highlight-color: transparent;
-      touch-action: pan-y;
     }
 
     .app {
       width: 100%;
       max-width: 480px;
+      margin: 0 auto;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -550,8 +545,8 @@
     /* Action Bar (4 compact buttons + print) */
     .action-bar {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 6px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
     }
 
     .action-btn {
@@ -1200,9 +1195,6 @@
       <button id="shareBtn" class="action-btn" type="button">
         <span class="action-icon">↗</span><span>शेयर</span>
       </button>
-      <button id="speakBtn" class="action-btn" type="button">
-        <span class="action-icon">🔊</span><span>सुनें</span>
-      </button>
       <button id="saveBtn" class="action-btn" type="button">
         <span class="action-icon">★</span><span>सेव</span>
       </button>
@@ -1449,7 +1441,6 @@
 
       const copyBtn = document.getElementById("copyBtn");
       const shareBtn = document.getElementById("shareBtn");
-      const speakBtn = document.getElementById("speakBtn");
       const saveBtn = document.getElementById("saveBtn");
       const printBtn = document.getElementById("printBtn");
 
@@ -1847,26 +1838,6 @@
         await copySummary();
       }
 
-      function speakSummary() {
-        if (!currentResult.valid || currentResult.decimal <= 0) { showToast("पहले कोई सही मान डालें"); return; }
-        if (!("speechSynthesis" in window)) { showToast("आवाज़ उपलब्ध नहीं है"); return; }
-        const r = currentResult;
-        let line = r.decimal.toFixed(2) + " डिसमिल का हिसाब है: " + r.kattha + " कट्ठा, " + r.dhur + " धुर, " + r.dhurki.toFixed(2) + " धुरकी।";
-        const pv = getPeopleValue();
-        if (pv.ok && !pv.empty && pv.value > 1) {
-          const share = calculate(r.decimal / pv.value);
-          line += " " + pv.value + " आदमी में एक का हिस्सा " + share.kattha + " कट्ठा, " + share.dhur + " धुर, " + share.dhurki.toFixed(2) + " धुरकी है।";
-        }
-        try {
-          window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(line);
-          u.lang = "hi-IN";
-          u.rate = 0.95;
-          window.speechSynthesis.speak(u);
-          showToast("सुन रहे हैं... 🔊");
-        } catch (_) { showToast("आवाज़ उपलब्ध नहीं है"); }
-      }
-
       // History
       function loadHistory() {
         try { const raw = localStorage.getItem(HISTORY_KEY); const list = raw ? JSON.parse(raw) : []; return Array.isArray(list) ? list : []; }
@@ -1980,7 +1951,6 @@
 
       copyBtn.addEventListener("click", copySummary);
       shareBtn.addEventListener("click", shareSummary);
-      speakBtn.addEventListener("click", speakSummary);
       saveBtn.addEventListener("click", saveCurrent);
       printBtn.addEventListener("click", function () { window.print(); });
 

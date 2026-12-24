@@ -1707,7 +1707,7 @@
 
       function updateSplit() {
         const pv = getPeopleValue();
-        document.querySelectorAll(".split-chip").forEach(function (c) {
+        splitChips.forEach(function (c) {
           c.classList.toggle("is-active", !pv.empty && pv.ok && Number(c.getAttribute("data-people")) === pv.value);
         });
         if (!pv.ok) {
@@ -1904,6 +1904,9 @@
         showToast("हिसाब सेव हो गया ★");
       }
 
+      const splitChips = Array.prototype.slice.call(document.querySelectorAll(".split-chip"));
+      const unitChips = Array.prototype.slice.call(document.querySelectorAll(".unit-chip"));
+
       function switchMode(mode) {
         currentMode = mode;
         const isD2K = mode === "d2k", isK2D = mode === "k2d", isLW = mode === "lw";
@@ -1941,10 +1944,10 @@
 
       [len1, len2, wid1, wid2].forEach(function (el) { el.addEventListener("input", updateLW); });
       lwClearBtn.addEventListener("click", function () { len1.value = ""; len2.value = ""; wid1.value = ""; wid2.value = ""; updateLW(); len1.focus(); });
-      document.querySelectorAll(".unit-chip").forEach(function (chip) {
+      unitChips.forEach(function (chip) {
         chip.addEventListener("click", function () {
           lwUnit = chip.getAttribute("data-unit") || "ft";
-          document.querySelectorAll(".unit-chip").forEach(function (c) { c.classList.toggle("is-active", c === chip); });
+          unitChips.forEach(function (c) { c.classList.toggle("is-active", c === chip); });
           updateLW();
         });
       });
@@ -1958,7 +1961,7 @@
       peopleInput.addEventListener("input", updateSplit);
       peopleMinus.addEventListener("click", function () { const pv = getPeopleValue(); peopleInput.value = String(pv.ok && pv.value > 1 ? pv.value - 1 : 1); updateSplit(); });
       peoplePlus.addEventListener("click", function () { const pv = getPeopleValue(); peopleInput.value = String(pv.ok && !pv.empty ? Math.min(10000, pv.value + 1) : 2); updateSplit(); });
-      document.querySelectorAll(".split-chip").forEach(function (chip) {
+      splitChips.forEach(function (chip) {
         chip.addEventListener("click", function () { peopleInput.value = chip.getAttribute("data-people") || ""; updateSplit(); });
       });
 

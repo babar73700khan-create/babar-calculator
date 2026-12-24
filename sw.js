@@ -1,4 +1,4 @@
-const CACHE_NAME = "babar-calculator-v8";
+const CACHE_NAME = "babar-calculator-v9";
 const ASSETS = [
   "./",
   "./index.html",
@@ -28,31 +28,13 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// Network-first for HTML so updates appear immediately; offline fallback to cache
+// Stale-while-revalidate: instant open (~20ms) even on slow mobile data, silent background update
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const req = event.request;
-  const isHTML = req.mode === "navigate" || (req.headers.get("accept") || "").includes("text/html");
-
-  if (isHTML) {
-    event.respondWith(
-      fetch(req)
-        .then((response) => {
-          if (response && response.status === 200) {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
-          }
-          return response;
-        })
-        .catch(() => caches.match(req).then((c) => c || caches.match("./index.html")))
-    );
-    return;
-  }
-
   event.respondWith(
     caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return fetch(req)
+      const networkFetch = fetch(req)
         .then((response) => {
           if (response && response.status === 200 && response.type === "basic") {
             const clone = response.clone();
@@ -60,7 +42,9 @@ self.addEventListener("fetch", (event) => {
           }
           return response;
         })
-        .catch(() => caches.match("./index.html"));
+        .catch(() => cached || caches.match("./index.html"));
+
+      return cached || networkFetch;
     })
   );
 });

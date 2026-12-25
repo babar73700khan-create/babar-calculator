@@ -1,4 +1,4 @@
-const CACHE_NAME = "babar-calculator-v9";
+const CACHE_NAME = "babar-calculator-v10";
 const ASSETS = [
   "./",
   "./index.html",

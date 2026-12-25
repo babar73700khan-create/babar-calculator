@@ -1418,6 +1418,51 @@
     </section>
 
     <!-- Multi-Plot Total -->
+    <!-- Road Deduction Calculator -->
+    <section id="roadPanel" class="panel-card is-open" aria-label="रास्ता निकालने का हिसाब">
+      <button id="roadToggle" class="panel-toggle" type="button" aria-expanded="true">
+        <span class="panel-toggle-left"><span>═</span><span>रास्ता निकालने का हिसाब</span></span>
+        <span class="panel-chevron">▾</span>
+      </button>
+      <div class="panel-body">
+        <div class="rate-wrap">
+          <div class="lw-grid" style="margin-top:0;">
+            <div class="rev-field">
+              <label class="rev-label" for="roadWidthInput">चौड़ाई (फीट)</label>
+              <input id="roadWidthInput" class="rev-input" type="text" inputmode="decimal" autocomplete="off" placeholder="जैसे 8">
+            </div>
+            <div class="rev-field">
+              <label class="rev-label" for="roadLengthInput">लंबाई (फीट)</label>
+              <input id="roadLengthInput" class="rev-input" type="text" inputmode="decimal" autocomplete="off" placeholder="जैसे 98">
+            </div>
+          </div>
+          <label class="input-label" for="roadTotalSqftInput">कुल ज़मीन वर्ग फीट (ऐच्छिक — खाली छोड़ें तो ऊपर वाला रकबा)</label>
+          <input id="roadTotalSqftInput" class="rate-input" type="text" inputmode="decimal" autocomplete="off" placeholder="जैसे 1960">
+          <p id="roadErrorMsg" class="error-msg" role="alert" aria-live="polite">सिर्फ़ सही संख्या लिखें</p>
+          <div class="split-hero">
+            <div class="split-hero-label">रास्ते में गई ज़मीन</div>
+            <div id="roadKddVal" class="split-hero-val">0 कट्ठा, 0 धुर, 0.00 धुरकी</div>
+          </div>
+          <div class="price-output">
+            <div class="price-row"><span class="price-row-label">रास्ता (वर्ग फीट)</span><span id="roadSqftVal" class="price-row-val">0.00</span></div>
+            <div class="price-row"><span class="price-row-label">रास्ता (डिसमिल)</span><span id="roadDecVal" class="price-row-val">0.00</span></div>
+          </div>
+          <div class="split-hero">
+            <div class="split-hero-label">बची हुई ज़मीन</div>
+            <div id="remKddVal" class="split-hero-val">0 कट्ठा, 0 धुर, 0.00 धुरकी</div>
+          </div>
+          <div class="price-output">
+            <div class="price-row"><span class="price-row-label">बची ज़मीन (वर्ग फीट)</span><span id="remSqftVal" class="price-row-val">0.00</span></div>
+            <div class="price-row"><span class="price-row-label">बची ज़मीन (डिसमिल)</span><span id="remDecVal" class="price-row-val">0.00</span></div>
+          </div>
+          <div class="rev-clear-row" style="margin-top:2px;">
+            <span class="hint-text">रास्ता = चौड़ाई × लंबाई (फीट)</span>
+            <button id="roadClearBtn" class="text-btn" type="button">साफ़ करें</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="multiPanel" class="panel-card" aria-label="कई प्लॉट जोड़ें या घटाएँ">
       <button id="multiToggle" class="panel-toggle" type="button" aria-expanded="false">
         <span class="panel-toggle-left"><span>±</span><span>कई प्लॉट जोड़ें / घटाएँ</span><span id="plotCount"
@@ -1594,6 +1639,20 @@
       const splitPriceRow = document.getElementById("splitPriceRow");
       const splitPriceVal = document.getElementById("splitPriceVal");
       const splitErrorMsg = document.getElementById("splitErrorMsg");
+
+      const roadPanel = document.getElementById("roadPanel");
+      const roadToggle = document.getElementById("roadToggle");
+      const roadWidthInput = document.getElementById("roadWidthInput");
+      const roadLengthInput = document.getElementById("roadLengthInput");
+      const roadTotalSqftInput = document.getElementById("roadTotalSqftInput");
+      const roadErrorMsg = document.getElementById("roadErrorMsg");
+      const roadKddVal = document.getElementById("roadKddVal");
+      const roadSqftVal = document.getElementById("roadSqftVal");
+      const roadDecVal = document.getElementById("roadDecVal");
+      const remKddVal = document.getElementById("remKddVal");
+      const remSqftVal = document.getElementById("remSqftVal");
+      const remDecVal = document.getElementById("remDecVal");
+      const roadClearBtn = document.getElementById("roadClearBtn");
 
       const multiPanel = document.getElementById("multiPanel");
       const multiToggle = document.getElementById("multiToggle");
@@ -2171,7 +2230,68 @@
         showToast("कुल डिसमिल लोड हो गया");
       });
 
+      function formatKdd(r) {
+        return r.kattha + " कट्ठा, " + r.dhur + " धुर, " + r.dhurki.toFixed(2) + " धुरकी";
+      }
+
+      function updateRoad() {
+        const w = parsePositiveNumber(roadWidthInput.value, true);
+        const l = parsePositiveNumber(roadLengthInput.value, true);
+        const tot = parsePositiveNumber(roadTotalSqftInput.value, true);
+
+        if (!w.ok || !l.ok || !tot.ok) {
+          roadErrorMsg.textContent = "सिर्फ़ सही संख्या लिखें";
+          setErrorState(null, roadErrorMsg, true);
+          roadKddVal.textContent = "0 कट्ठा, 0 धुर, 0.00 धुरकी";
+          roadSqftVal.textContent = "0.00";
+          roadDecVal.textContent = "0.00";
+          remKddVal.textContent = "0 कट्ठा, 0 धुर, 0.00 धुरकी";
+          remSqftVal.textContent = "0.00";
+          remDecVal.textContent = "0.00";
+          return;
+        }
+
+        const roadSqft = w.value * l.value;
+        const totalSqft = tot.empty ? (currentResult.valid ? currentResult.sqft : 0) : tot.value;
+        const roadDec = roadSqft / SQFT_PER_DECIMAL;
+        const roadRes = calculate(roadDec);
+
+        roadKddVal.textContent = formatKdd(roadRes);
+        roadSqftVal.textContent = roadSqft.toFixed(2);
+        roadDecVal.textContent = roadDec.toFixed(2);
+
+        if (totalSqft > 0 && roadSqft > totalSqft) {
+          roadErrorMsg.textContent = "रास्ता कुल ज़मीन से बड़ा है";
+          setErrorState(null, roadErrorMsg, true);
+          remKddVal.textContent = "0 कट्ठा, 0 धुर, 0.00 धुरकी";
+          remSqftVal.textContent = "0.00";
+          remDecVal.textContent = "0.00";
+          return;
+        }
+
+        setErrorState(null, roadErrorMsg, false);
+        const remSqft = totalSqft > 0 ? totalSqft - roadSqft : 0;
+        const remDec = remSqft / SQFT_PER_DECIMAL;
+        const remRes = calculate(remDec);
+
+        remKddVal.textContent = formatKdd(remRes);
+        remSqftVal.textContent = remSqft.toFixed(2);
+        remDecVal.textContent = remDec.toFixed(2);
+      }
+
       priceToggle.addEventListener("click", function () { togglePanel(pricePanel, priceToggle); });
+      roadToggle.addEventListener("click", function () { togglePanel(roadPanel, roadToggle); });
+      [roadWidthInput, roadLengthInput, roadTotalSqftInput].forEach(function (el) {
+        el.addEventListener("input", updateRoad);
+      });
+      roadClearBtn.addEventListener("click", function () {
+        roadWidthInput.value = "";
+        roadLengthInput.value = "";
+        roadTotalSqftInput.value = "";
+        updateRoad();
+        roadWidthInput.focus();
+      });
+      updateRoad();
       rateInput.addEventListener("input", updatePrice);
       dutyInput.addEventListener("input", updatePrice);
 
